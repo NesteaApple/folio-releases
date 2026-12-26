@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Folio — Calm, 100% Offline Android Notebook</title>
+  <meta name="description" content="Folio is a calm, 100% offline Android notebook for subjects, one-line tasks, collapsible sub-tasks, notes, links, and permanent photos. Zero accounts, zero ads, zero permissions." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas: #F1ECE2;
+      --card: #FDFBF7;
+      --card-header: #F7F3EA;
+      --control: #ECE6DA;
+      --ink: #1F1D1A;
+      --muted: #635E55;
+      --hairline: #E3DBCC;
+      --primary: #45614B;
+      --on-primary: #FFFFFF;
+      --primary-soft: #E3EDE4;
+      --on-primary-soft: #273D2B;
+      --sage: #4D6D52;
+      --terracotta: #B86147;
+      --slate: #536D86;
+      --ochre: #B38836;
+    }
+    [data-theme="dark"] {
+      --canvas: #191816;
+      --card: #25231F;
+      --card-header: #2C2A25;
+      --control: #33302A;
+      --ink: #ECE7DE;
+      --muted: #A8A196;
+      --hairline: #36332D;
+      --primary: #94B399;
+      --on-primary: #182B1D;
+      --primary-soft: #2B3A2E;
+      --on-primary-soft: #CBE2CE;
+      --sage: #8EB093;
+      --terracotta: #D78C76;
+      --slate: #8DA8C2;
+      --ochre: #D2AC5F;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+      line-height: 1.55;
+      transition: background 180ms ease, color 180ms ease;
+    }
+    h1, h2, h3, .serif {
+      font-family: "Lora", Georgia, "Times New Roman", serif;
+      letter-spacing: -0.01em;
+    }
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-bottom: 24px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--ink);
+    }
+    .icon-squircle {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
+      flex-shrink: 0;
+    }
+    .brand-name {
+      font-family: "Lora", Georgia, serif;
+      font-size: 22px;
+      font-weight: 600;
+    }
+    .theme-pill {
+      display: inline-flex;
+      background: var(--control);
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid var(--hairline);
+    }
+    .theme-pill button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font: 600 12.5px/1 "Plus Jakarta Sans", sans-serif;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 160ms ease, color 160ms ease;
+    }
+    .theme-pill button.active {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .hero {
+      background: var(--card);
+      border: 1px solid var(--hairline);
+      border-radius: 24px;
+      padding: 36px 28px;
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 28px;
+      align-items: center;
+    }
+    @media (max-width: 760px) {
+      .hero { grid-template-columns: 1fr; padding: 28px 20px; }
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--primary-soft);
+      color: var(--on-primary-soft);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    .hero h1 {
+      margin: 0 0 12px;
+      font-size: clamp(28px, 4vw, 38px);
+      line-height: 1.2;
+      font-weight: 600;
+    }
+    .hero p {
+      margin: 0 0 22px;
+      color: var(--muted);
+      font-size: 15.5px;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-size: 14.5px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 120ms ease, opacity 140ms ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-secondary {
+      background: var(--primary-soft);
+      color: var(--on-primary-soft);
+    }
+    .meta-line {
+      margin-top: 14px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    /* Mini Folio preview card */
+    .preview-card {
+      background: var(--card);
+      border: 1px solid var(--hairline);
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .preview-head {
+      background: var(--card-header);
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .preview-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .preview-title { font-family: "Lora", Georgia, serif; font-weight: 600; font-size: 16px; }
+    .preview-sub { font-size: 12px; color: var(--muted); }
+    .plus-chip {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      color: var(--on-primary-soft);
+      display: grid;
+      place-items: center;
+      font-weight: 600;
+      font-size: 18px;
+    }
+    .preview-row {
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      border-top: 1px solid var(--hairline);
+    }
+    .preview-row:first-child { border-top: 0; }
+    .box {
+      width: 19px;
+      height: 19px;
+      border-radius: 6px;
+      border: 1.75px solid var(--muted);
+      flex-shrink: 0;
+    }
+    .box.done {
+      background: var(--sage);
+      border-color: var(--sage);
+      display: grid;
+      place-items: center;
+      color: var(--on-primary);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .done-text {
+      color: var(--muted);
+      text-decoration: line-through;
+    }
+    .row-due {
+      margin-left: auto;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .section-title {
+      margin: 40px 0 16px;
+      font-size: 22px;
+      font-weight: 600;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .feature {
+      background: var(--card);
+      border: 1px solid var(--hairline);
+      border-radius: 20px;
+      padding: 20px;
+    }
+    .feature h3 {
+      margin: 0 0 6px;
+      font-size: 17px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .feature p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .verify-card {
+      margin-top: 32px;
+      background: var(--card);
+      border: 1px solid var(--hairline);
+      border-radius: 20px;
+      padding: 22px;
+    }
+    .verify-card h2 {
+      margin: 0 0 8px;
+      font-size: 19px;
+    }
+    .verify-card p {
+      margin: 0 0 14px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .hash-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--card-header);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 12.5px;
+      word-break: break-all;
+    }
+    .copy-btn {
+      border: 0;
+      background: var(--primary-soft);
+      color: var(--on-primary-soft);
+      font: 600 12.5px/1 "Plus Jakarta Sans", sans-serif;
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .install-steps {
+      margin: 14px 0 0;
+      padding-left: 20px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .install-steps li { margin-bottom: 4px; }
+    footer {
+      margin-top: 44px;
+      padding-top: 20px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    footer a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="#">
+        <svg class="icon-squircle" viewBox="0 0 108 108" aria-hidden="true">
+          <rect width="108" height="108" fill="#1F1E1B"/>
+          <rect x="77" y="24" width="15" height="18" rx="4.5" fill="#89A88B"/>
+          <rect x="77" y="45" width="15" height="18" rx="4.5" fill="#D0846C"/>
+          <rect x="77" y="66" width="15" height="18" rx="4.5" fill="#7E9AB3"/>
+          <rect x="17" y="17" width="65" height="74" rx="11" fill="#2E2C28" stroke="#3D3A34" stroke-width="1.5"/>
+          <rect x="31" y="36" width="36" height="5" rx="2.5" fill="#F2ECE1"/>
+          <rect x="31" y="52" width="36" height="4.2" rx="2.1" fill="#ADA69A"/>
+          <rect x="31" y="67" width="24" height="4.2" rx="2.1" fill="#ADA69A"/>
+        </svg>
+        <span class="brand-name">Folio</span>
+      </a>
+      <div class="theme-pill" role="group" aria-label="Appearance">
+        <button data-mode="system" class="active">System</button>
+        <button data-mode="light">Light</button>
+        <button data-mode="dark">Dark</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div>
+        <div class="badge">v1.0.0 · Android · 100% Offline</div>
+        <h1>A calm pocket notebook for subjects, tasks, and notes.</h1>
+        <p>
+          Folio keeps your daily screen scannable with one-line tasks and collapsible sub-tasks,
+          while tucking rich notes, due dates, links, and permanent photos neatly inside a
+          Read-Only Detail Sheet. Zero accounts, zero cloud, zero permissions.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://github.com/NesteaApple/folio-releases/releases/download/v1.0.0/Folio-v1.0.0.apk">
+            Download Folio v1.0.0 (.apk)
+          </a>
+          <a class="btn btn-secondary" href="https://github.com/NesteaApple/folio-releases/releases/tag/v1.0.0">
+            Release Notes
+          </a>
+        </div>
+        <div class="meta-line">
+          Universal Android APK · 52.8 MB · Signed release · 0 runtime permissions
+        </div>
+      </div>
+
+      <div class="preview-card" aria-hidden="true">
+        <div class="preview-head">
+          <div class="preview-title-wrap">
+            <span class="dot" style="background: var(--sage);"></span>
+            <div>
+              <div class="preview-title">Thesis Research</div>
+              <div class="preview-sub">2 of 3 left</div>
+            </div>
+          </div>
+          <span class="plus-chip">+</span>
+        </div>
+        <div>
+          <div class="preview-row">
+            <span class="box"></span>
+            <span>Summarize chapter 2</span>
+            <span class="row-due">Tomorrow</span>
+          </div>
+          <div class="preview-row">
+            <span class="box"></span>
+            <span>Interview prep notes</span>
+            <span class="row-due">1/2</span>
+          </div>
+          <div class="preview-row">
+            <span class="box done">✓</span>
+            <span class="done-text">Export backup copy</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <h2 class="section-title">Designed for quiet focus</h2>
+    <div class="grid">
+      <div class="feature">
+        <h3><span class="dot" style="background: var(--sage);"></span>Progressive Disclosure</h3>
+        <p>Keep the Subjects board clean with one-line items. Tap any task or sub-task to read notes, tap links, or zoom into photos safely in Read-Only mode.</p>
+      </div>
+      <div class="feature">
+        <h3><span class="dot" style="background: var(--terracotta);"></span>Handle-Free Reordering</h3>
+        <p>Long-press any subject header, task, or sub-task to reorder cleanly with subtle haptics — zero drag-handle clutter on your notebook.</p>
+      </div>
+      <div class="feature">
+        <h3><span class="dot" style="background: var(--slate);"></span>Permanent Offline Photos</h3>
+        <p>Photos are copied immediately into private app storage at original resolution, with a full-screen pinch-to-zoom viewer and automatic file cleanup on delete.</p>
+      </div>
+      <div class="feature">
+        <h3><span class="dot" style="background: var(--ochre);"></span>One-Tap .zip Backup</h3>
+        <p>Export your entire SQLite database and photos into a single schema-versioned <code>folio-backup-*.zip</code> file, or restore atomically with preview confirmation.</p>
+      </div>
+      <div class="feature">
+        <h3><span class="dot" style="background: var(--sage);"></span>Editorial Linen &amp; Charcoal</h3>
+        <p>Offline-bundled Lora and Plus Jakarta Sans fonts with first-class Warm Linen Light and Warm Charcoal Dark themes plus a 3-step Spotlight Walkthrough.</p>
+      </div>
+      <div class="feature">
+        <h3><span class="dot" style="background: var(--slate);"></span>Truly Private by Design</h3>
+        <p>No internet permission, no accounts, no analytics, and no cloud servers. Verified with 200 automated tests and zero Android runtime permissions.</p>
+      </div>
+    </div>
+
+    <section class="verify-card">
+      <h2>Verify &amp; Install on Android</h2>
+      <p>Every Folio APK is signed with Henre Saludo's personal release certificate so future updates install smoothly in place without wiping your notebook.</p>
+      <div class="hash-box">
+        <span id="sha256">AABAF8E2EBAE0243D614DCA9B7F894DE83A26358632082A1CA908379F9F1F52B</span>
+        <button class="copy-btn" id="copy-sha" type="button">Copy SHA-256</button>
+      </div>
+      <ol class="install-steps">
+        <li>Download <strong>Folio-v1.0.0.apk</strong> using the button above.</li>
+        <li>Open the downloaded file on your Android phone and allow installing from your browser/files app if prompted.</li>
+        <li>Optional: verify the file's SHA-256 checksum matches the hash above before installing.</li>
+      </ol>
+    </section>
+
+    <footer>
+      <span>Built with Flutter &amp; SQLite by <strong>Henre Saludo</strong></span>
+      <span>
+        <a href="https://github.com/NesteaApple/folio-releases/releases">All Releases</a> ·
+        <a href="https://github.com/NesteaApple/portfolio">Portfolio</a>
+      </span>
+    </footer>
+  </div>
+
+  <script>
+    const buttons = document.querySelectorAll('.theme-pill button');
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    let current = localStorage.getItem('folio-site-theme') || 'system';
+
+    function applyTheme(mode) {
+      current = mode;
+      localStorage.setItem('folio-site-theme', mode);
+      const effective = mode === 'system' ? (mq.matches ? 'dark' : 'light') : mode;
+      document.documentElement.setAttribute('data-theme', effective);
+      buttons.forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+    }
+
+    buttons.forEach(b => b.addEventListener('click', () => applyTheme(b.dataset.mode)));
+    mq.addEventListener('change', () => { if (current === 'system') applyTheme('system'); });
+    applyTheme(current);
+
+    const copyBtn = document.getElementById('copy-sha');
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(document.getElementById('sha256').textContent.trim());
+        copyBtn.textContent = 'Copied';
+        setTimeout(() => { copyBtn.textContent = 'Copy SHA-256'; }, 2000);
+      } catch (_) {}
+    });
+  </script>
+</body>
+</html>
