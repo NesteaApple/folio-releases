@@ -1,502 +1,419 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Folio — Calm, 100% Offline Android Notebook</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Folio: a calm, 100% offline Android notebook</title>
   <meta name="description" content="Folio is a calm, 100% offline Android notebook for subjects, one-line tasks, collapsible sub-tasks, notes, links, and permanent photos. Zero accounts, zero ads, zero permissions." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <meta name="theme-color" content="#F1ECE2" />
+  <script>
+    // Runs before first paint. Light is always the default; only a saved click on Dark changes it.
+    try {
+      if (localStorage.getItem('folio-site-theme') === 'dark') {
+        document.documentElement.dataset.theme = 'dark';
+        document.querySelector('meta[name="theme-color"]').content = '#191816';
+      }
+    } catch (_) {}
+  </script>
+  <link rel="icon" href="assets/folio-mark.svg" type="image/svg+xml" />
+  <link rel="preload" href="assets/fonts/Lora-SemiBold.ttf" as="font" type="font/ttf" crossorigin />
+  <link rel="preload" href="assets/fonts/PlusJakartaSans-Regular.ttf" as="font" type="font/ttf" crossorigin />
   <style>
+    @font-face { font-family: "Lora"; font-weight: 500; font-display: swap; src: url("assets/fonts/Lora-Medium.ttf") format("truetype"); }
+    @font-face { font-family: "Lora"; font-weight: 600; font-display: swap; src: url("assets/fonts/Lora-SemiBold.ttf") format("truetype"); }
+    @font-face { font-family: "Plus Jakarta Sans"; font-weight: 400; font-display: swap; src: url("assets/fonts/PlusJakartaSans-Regular.ttf") format("truetype"); }
+    @font-face { font-family: "Plus Jakarta Sans"; font-weight: 500; font-display: swap; src: url("assets/fonts/PlusJakartaSans-Medium.ttf") format("truetype"); }
+    @font-face { font-family: "Plus Jakarta Sans"; font-weight: 600; font-display: swap; src: url("assets/fonts/PlusJakartaSans-SemiBold.ttf") format("truetype"); }
+
+    /* Registering the colors lets one transition on :root fade the whole page in sync. */
+    @property --canvas { syntax: "<color>"; inherits: true; initial-value: #F1ECE2; }
+    @property --card { syntax: "<color>"; inherits: true; initial-value: #FDFBF7; }
+    @property --card-header { syntax: "<color>"; inherits: true; initial-value: #F7F3EA; }
+    @property --control-fill { syntax: "<color>"; inherits: true; initial-value: #ECE6DA; }
+    @property --ink { syntax: "<color>"; inherits: true; initial-value: #1F1D1A; }
+    @property --muted-ink { syntax: "<color>"; inherits: true; initial-value: #635E55; }
+    @property --hairline { syntax: "<color>"; inherits: true; initial-value: #E3DBCC; }
+    @property --primary { syntax: "<color>"; inherits: true; initial-value: #45614B; }
+    @property --on-primary { syntax: "<color>"; inherits: true; initial-value: #FFFFFF; }
+    @property --primary-soft { syntax: "<color>"; inherits: true; initial-value: #E3EDE4; }
+    @property --on-primary-soft { syntax: "<color>"; inherits: true; initial-value: #273D2B; }
+
+    /* Tokens mirror NotebookColors in the app. */
     :root {
+      color-scheme: light;
       --canvas: #F1ECE2;
       --card: #FDFBF7;
       --card-header: #F7F3EA;
-      --control: #ECE6DA;
+      --control-fill: #ECE6DA;
       --ink: #1F1D1A;
-      --muted: #635E55;
+      --muted-ink: #635E55;
       --hairline: #E3DBCC;
       --primary: #45614B;
       --on-primary: #FFFFFF;
       --primary-soft: #E3EDE4;
       --on-primary-soft: #273D2B;
-      --sage: #4D6D52;
-      --terracotta: #B86147;
-      --slate: #536D86;
-      --ochre: #B38836;
+      --pill-success: #2F4634;
+      --pill-error: #8F3E31;
+      --pill-fg: #FAF7F1;
+      --phone-shadow: 14px 22px 44px -18px rgb(74 60 36 / 0.32);
+      --ease: cubic-bezier(0.215, 0.61, 0.355, 1);
+      --swap: 220ms;
+      transition-property: --canvas, --card, --card-header, --control-fill, --ink, --muted-ink,
+        --hairline, --primary, --on-primary, --primary-soft, --on-primary-soft;
+      transition-duration: var(--swap);
+      transition-timing-function: var(--ease);
     }
-    [data-theme="dark"] {
+    :root[data-theme="dark"] {
+      color-scheme: dark;
       --canvas: #191816;
       --card: #25231F;
       --card-header: #2C2A25;
-      --control: #33302A;
+      --control-fill: #33302A;
       --ink: #ECE7DE;
-      --muted: #A8A196;
+      --muted-ink: #A8A196;
       --hairline: #36332D;
       --primary: #94B399;
       --on-primary: #182B1D;
       --primary-soft: #2B3A2E;
       --on-primary-soft: #CBE2CE;
-      --sage: #8EB093;
-      --terracotta: #D78C76;
-      --slate: #8DA8C2;
-      --ochre: #D2AC5F;
+      --pill-success: #354D3A;
+      --phone-shadow: 14px 22px 44px -18px rgb(0 0 0 / 0.6);
     }
-    * { box-sizing: border-box; }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--canvas); }
     body {
       margin: 0;
       background: var(--canvas);
       color: var(--ink);
-      font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-      line-height: 1.55;
-      transition: background 180ms ease, color 180ms ease;
+      font: 400 1rem/1.6 "Plus Jakarta Sans", system-ui, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
     }
-    h1, h2, h3, .serif {
-      font-family: "Lora", Georgia, "Times New Roman", serif;
-      letter-spacing: -0.01em;
-    }
-    .wrap {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 24px 20px 64px;
-    }
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-      padding-bottom: 24px;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      text-decoration: none;
-      color: var(--ink);
-    }
-    .icon-squircle {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
-      flex-shrink: 0;
-    }
-    .brand-name {
-      font-family: "Lora", Georgia, serif;
-      font-size: 22px;
-      font-weight: 600;
-    }
-    .theme-pill {
-      display: inline-flex;
-      background: var(--control);
-      padding: 4px;
-      border-radius: 999px;
-      border: 1px solid var(--hairline);
-    }
+    /* Scoped to figures only: both fonts also swap the space glyph under tnum, which distorts word gaps. */
+    .num, .hash, .steps li::before { font-variant-numeric: tabular-nums; }
+    .nowrap { white-space: nowrap; }
+    ::selection { background: var(--primary); color: var(--on-primary); }
+    :focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+    h1, h2, h3, p, ol { margin: 0; }
+    h1, h2, h3 { font-family: "Lora", Georgia, serif; font-weight: 600; text-wrap: balance; }
+    p { text-wrap: pretty; }
+    img { display: block; width: 100%; height: auto; }
+    button { font: inherit; }
+
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 clamp(20px, 5vw, 40px); }
+
+    /* Header */
+    .site-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 20px; }
+    .brand { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; color: inherit; text-decoration: none; border-radius: 12px; }
+    .brand img { width: 40px; height: 40px; border-radius: 11px; box-shadow: 0 0 0 1px var(--hairline); }
+    .brand span { font: 600 1.5rem/1.25 "Lora", Georgia, serif; }
+
+    .theme-pill { display: inline-flex; padding: 4px; background: var(--control-fill); border: 1px solid var(--hairline); border-radius: 999px; }
     .theme-pill button {
-      border: 0;
-      background: transparent;
-      color: var(--muted);
-      font: 600 12.5px/1 "Plus Jakarta Sans", sans-serif;
-      padding: 8px 14px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: background 160ms ease, color 160ms ease;
+      position: relative;
+      min-width: 64px; min-height: 38px; padding: 0 16px;
+      border: 0; border-radius: 999px;
+      background: transparent; color: var(--muted-ink);
+      font-size: 0.8125rem; font-weight: 600; cursor: pointer;
     }
-    .theme-pill button.active {
-      background: var(--primary);
-      color: var(--on-primary);
+    .theme-pill button::after { content: ""; position: absolute; inset: -5px 0; }
+    .theme-pill button:hover { color: var(--ink); }
+    .theme-pill button[aria-pressed="true"] { background: var(--primary); color: var(--on-primary); }
+
+    /* Real phone screenshots. Light stays opaque underneath while dark fades over it. */
+    .phone {
+      width: var(--phone-w, 300px);
+      margin: 0; padding: 8px;
+      background: var(--card);
+      border: 1px solid var(--hairline);
+      border-radius: 38px;
+      box-shadow: var(--phone-shadow);
     }
+    .phone-screen { position: relative; overflow: hidden; border-radius: 29px; border: 1px solid var(--hairline); }
+    .shot { display: block; }
+    .shot-dark { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity var(--swap) var(--ease), visibility 0s var(--swap); }
+    .shot-light { transition: visibility 0s; }
+    [data-theme="dark"] .shot-dark { opacity: 1; visibility: visible; transition-delay: 0s; }
+    [data-theme="dark"] .shot-light { visibility: hidden; transition-delay: var(--swap); }
+
+    /* Beat 1 */
     .hero {
-      background: var(--card);
-      border: 1px solid var(--hairline);
-      border-radius: 24px;
-      padding: 36px 28px;
-      display: grid;
-      grid-template-columns: 1.25fr 0.75fr;
-      gap: 28px;
-      align-items: center;
+      display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+      gap: clamp(32px, 7vw, 104px);
+      padding-block: clamp(16px, 2.5vw, 32px) clamp(72px, 9vw, 120px);
     }
-    @media (max-width: 760px) {
-      .hero { grid-template-columns: 1fr; padding: 28px 20px; }
-    }
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--primary-soft);
-      color: var(--on-primary-soft);
-      font-size: 12.5px;
-      font-weight: 600;
-      padding: 6px 12px;
-      border-radius: 999px;
-      margin-bottom: 14px;
-    }
-    .hero h1 {
-      margin: 0 0 12px;
-      font-size: clamp(28px, 4vw, 38px);
-      line-height: 1.2;
-      font-weight: 600;
-    }
-    .hero p {
-      margin: 0 0 22px;
-      color: var(--muted);
-      font-size: 15.5px;
-    }
-    .cta-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-    }
+    .hero h1 { font-size: clamp(2.125rem, 1.2rem + 3.3vw, 3.75rem); line-height: 1.12; letter-spacing: -0.018em; }
+    .hero .phone { --phone-w: clamp(256px, 27vw, 316px); }
+    .lede { max-width: 33em; margin-top: 20px; color: var(--muted-ink); font-size: 1.0625rem; }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 32px; }
     .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      min-height: 48px;
-      padding: 12px 22px;
-      border-radius: 12px;
-      font-size: 14.5px;
-      font-weight: 600;
-      text-decoration: none;
-      cursor: pointer;
-      border: 1px solid transparent;
-      transition: transform 120ms ease, opacity 140ms ease;
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 52px; padding: 12px 24px;
+      border: 0; border-radius: 12px;
+      background: var(--primary); color: var(--on-primary);
+      font-size: 1rem; font-weight: 600; line-height: 1.3; text-align: center; text-decoration: none; cursor: pointer;
     }
-    .btn:active { transform: scale(0.98); }
-    .btn-primary {
-      background: var(--primary);
-      color: var(--on-primary);
+    .btn:hover { background: color-mix(in srgb, var(--primary) 90%, var(--ink)); }
+    .btn-soft { min-height: 48px; background: var(--primary-soft); color: var(--on-primary-soft); font-size: 0.9375rem; }
+    .btn-soft:hover { background: color-mix(in srgb, var(--primary-soft) 88%, var(--primary)); }
+    .link {
+      display: inline-flex; align-items: center; min-height: 48px;
+      color: var(--primary); font-weight: 600;
+      text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px;
+      text-decoration-color: color-mix(in srgb, var(--primary) 40%, transparent);
     }
-    .btn-secondary {
-      background: var(--primary-soft);
-      color: var(--on-primary-soft);
+    .link:hover { text-decoration-color: currentColor; }
+    .meta { margin-top: 20px; color: var(--muted-ink); font-size: 0.875rem; }
+
+    /* Beat 2 */
+    .detail { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: clamp(32px, 8vw, 112px); }
+    .detail .phone { --phone-w: clamp(256px, 26vw, 300px); }
+    h2 { font-size: clamp(1.625rem, 1.2rem + 1.5vw, 2.25rem); line-height: 1.22; letter-spacing: -0.012em; }
+    .notes { margin-top: 28px; }
+    .notes > div { padding-block: 22px; border-top: 1px solid var(--hairline); }
+    .notes > div:last-child { padding-bottom: 0; }
+    h3 { font-size: 1.1875rem; line-height: 1.3; }
+    .notes p, .index p { margin-top: 6px; color: var(--muted-ink); font-size: 0.9688rem; }
+    .notes p { max-width: 36em; }
+
+    .index {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 4vw, 56px);
+      margin-block: clamp(64px, 8vw, 104px);
+      padding-block: 32px;
+      border-block: 1px solid var(--hairline);
     }
-    .meta-line {
-      margin-top: 14px;
-      font-size: 13px;
-      color: var(--muted);
+
+    /* Beat 3 */
+    .install { background: var(--card); border: 1px solid var(--hairline); border-radius: 20px; overflow: hidden; }
+    .install-head { padding: 24px clamp(20px, 3.4vw, 36px); background: var(--card-header); border-bottom: 1px solid var(--hairline); }
+    .install-head h2 { font-size: 1.5rem; }
+    .install-head p { margin-top: 4px; color: var(--muted-ink); font-size: 0.9375rem; }
+    .install-body { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 24px clamp(32px, 5vw, 64px); padding: 12px clamp(20px, 3.4vw, 36px) 32px; }
+    .steps { padding: 0; list-style: none; counter-reset: step; }
+    .steps li { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); padding-block: 18px; counter-increment: step; }
+    .steps li + li { border-top: 1px solid var(--hairline); }
+    .steps li::before { content: counter(step); color: var(--primary); font: 600 1.125rem/1.4 "Lora", Georgia, serif; }
+    .checksum { padding-top: 18px; }
+    .checksum h3 { font-size: 1.0625rem; }
+    .hash {
+      margin: 12px 0 16px; padding: 14px 8px;
+      background: var(--card-header); border: 1px solid var(--hairline); border-radius: 12px;
+      font: 400 0.8125rem/1.5 ui-monospace, "Cascadia Mono", Consolas, "Roboto Mono", monospace;
     }
-    /* Mini Folio preview card */
-    .preview-card {
-      background: var(--card);
-      border: 1px solid var(--hairline);
-      border-radius: 20px;
-      overflow: hidden;
+    /* Inline-block, not grid: selecting by hand still copies one unbroken checksum. */
+    .hash span { display: inline-block; width: 25%; padding-block: 3px; text-align: center; }
+
+    .site-footer {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px;
+      padding-block: 40px 48px; color: var(--muted-ink); font-size: 0.875rem;
     }
-    .preview-head {
-      background: var(--card-header);
-      padding: 14px 16px;
-      border-bottom: 1px solid var(--hairline);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+    .site-footer nav { display: flex; gap: 24px; }
+
+    /* Feedback Pill: text only, same colors and timing as the app. */
+    .feedback {
+      position: fixed; left: 50%; bottom: max(28px, env(safe-area-inset-bottom)); z-index: 10;
+      max-width: calc(100vw - 40px); padding: 12px 22px; border-radius: 999px;
+      background: var(--pill-success); color: var(--pill-fg);
+      font-size: 0.875rem; font-weight: 600; line-height: 1.35; text-align: center;
+      opacity: 0; visibility: hidden; transform: translate(-50%, 16px);
+      transition: opacity 160ms var(--ease), transform 0s 160ms, visibility 0s 160ms;
     }
-    .preview-title-wrap {
-      display: flex;
-      align-items: center;
-      gap: 10px;
+    .feedback.is-error { background: var(--pill-error); }
+    .feedback.is-visible {
+      opacity: 1; visibility: visible; transform: translate(-50%, 0);
+      transition: opacity 200ms var(--ease), transform 200ms var(--ease), visibility 0s;
     }
-    .dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      flex-shrink: 0;
+
+    @media (max-width: 860px) {
+      .install-body { grid-template-columns: minmax(0, 1fr); }
+      .checksum { padding-top: 24px; border-top: 1px solid var(--hairline); }
+      .hash { max-width: 440px; }
     }
-    .preview-title { font-family: "Lora", Georgia, serif; font-weight: 600; font-size: 16px; }
-    .preview-sub { font-size: 12px; color: var(--muted); }
-    .plus-chip {
-      width: 32px;
-      height: 32px;
-      border-radius: 10px;
-      background: var(--primary-soft);
-      color: var(--on-primary-soft);
-      display: grid;
-      place-items: center;
-      font-weight: 600;
-      font-size: 18px;
+    @media (max-width: 699px) {
+      .hero, .detail { grid-template-columns: minmax(0, 1fr); gap: 48px; }
+      .hero { padding-top: 24px; }
+      .hero .phone, .detail .phone { --phone-w: min(100%, 288px); justify-self: center; }
+      .detail-copy { order: -1; }
+      .index { grid-template-columns: minmax(0, 1fr); gap: 0; padding-block: 0; }
+      .index > div { padding-block: 22px; }
+      .index > div + div { border-top: 1px solid var(--hairline); }
     }
-    .preview-row {
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 14px;
-      border-top: 1px solid var(--hairline);
+    @media (max-width: 480px) {
+      .actions .btn { width: 100%; }
+      .meta { font-size: 0.8125rem; text-wrap: balance; }
+      .hash { font-size: 0.875rem; }
+      .hash span { width: 50%; }
+      .checksum .btn { width: 100%; }
+      .site-footer { flex-direction: column; text-align: center; }
+      .site-footer nav { justify-content: center; }
     }
-    .preview-row:first-child { border-top: 0; }
-    .box {
-      width: 19px;
-      height: 19px;
-      border-radius: 6px;
-      border: 1.75px solid var(--muted);
-      flex-shrink: 0;
-    }
-    .box.done {
-      background: var(--sage);
-      border-color: var(--sage);
-      display: grid;
-      place-items: center;
-      color: var(--on-primary);
-      font-size: 11px;
-      font-weight: 700;
-    }
-    .done-text {
-      color: var(--muted);
-      text-decoration: line-through;
-    }
-    .row-due {
-      margin-left: auto;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--muted);
-    }
-    .section-title {
-      margin: 40px 0 16px;
-      font-size: 22px;
-      font-weight: 600;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 16px;
-    }
-    .feature {
-      background: var(--card);
-      border: 1px solid var(--hairline);
-      border-radius: 20px;
-      padding: 20px;
-    }
-    .feature h3 {
-      margin: 0 0 6px;
-      font-size: 17px;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 9px;
-    }
-    .feature p {
-      margin: 0;
-      font-size: 14px;
-      color: var(--muted);
-    }
-    .verify-card {
-      margin-top: 32px;
-      background: var(--card);
-      border: 1px solid var(--hairline);
-      border-radius: 20px;
-      padding: 22px;
-    }
-    .verify-card h2 {
-      margin: 0 0 8px;
-      font-size: 19px;
-    }
-    .verify-card p {
-      margin: 0 0 14px;
-      font-size: 14px;
-      color: var(--muted);
-    }
-    .hash-box {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      background: var(--card-header);
-      border: 1px solid var(--hairline);
-      border-radius: 12px;
-      padding: 12px 14px;
-      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-      font-size: 12.5px;
-      word-break: break-all;
-    }
-    .copy-btn {
-      border: 0;
-      background: var(--primary-soft);
-      color: var(--on-primary-soft);
-      font: 600 12.5px/1 "Plus Jakarta Sans", sans-serif;
-      padding: 8px 12px;
-      border-radius: 10px;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .install-steps {
-      margin: 14px 0 0;
-      padding-left: 20px;
-      font-size: 14px;
-      color: var(--muted);
-    }
-    .install-steps li { margin-bottom: 4px; }
-    footer {
-      margin-top: 44px;
-      padding-top: 20px;
-      border-top: 1px solid var(--hairline);
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      font-size: 13px;
-      color: var(--muted);
-    }
-    footer a {
-      color: var(--primary);
-      text-decoration: none;
-      font-weight: 600;
+    @media (prefers-reduced-motion: reduce) {
+      :root { --swap: 0s; }
+      .feedback, .feedback.is-visible { transition: none; }
     }
   </style>
+  <noscript><style>.theme-pill, #copy-sha { display: none; }</style></noscript>
 </head>
 <body>
   <div class="wrap">
-    <header>
-      <a class="brand" href="#">
-        <svg class="icon-squircle" viewBox="0 0 108 108" aria-hidden="true">
-          <rect width="108" height="108" fill="#1F1E1B"/>
-          <rect x="77" y="24" width="15" height="18" rx="4.5" fill="#89A88B"/>
-          <rect x="77" y="45" width="15" height="18" rx="4.5" fill="#D0846C"/>
-          <rect x="77" y="66" width="15" height="18" rx="4.5" fill="#7E9AB3"/>
-          <rect x="17" y="17" width="65" height="74" rx="11" fill="#2E2C28" stroke="#3D3A34" stroke-width="1.5"/>
-          <rect x="31" y="36" width="36" height="5" rx="2.5" fill="#F2ECE1"/>
-          <rect x="31" y="52" width="36" height="4.2" rx="2.1" fill="#ADA69A"/>
-          <rect x="31" y="67" width="24" height="4.2" rx="2.1" fill="#ADA69A"/>
-        </svg>
-        <span class="brand-name">Folio</span>
+    <header class="site-header">
+      <a class="brand" href="./">
+        <img src="assets/folio-mark.svg" width="40" height="40" alt="" />
+        <span>Folio</span>
       </a>
       <div class="theme-pill" role="group" aria-label="Appearance">
-        <button data-mode="system" class="active">System</button>
-        <button data-mode="light">Light</button>
-        <button data-mode="dark">Dark</button>
+        <button type="button" data-mode="light" aria-pressed="true">Light</button>
+        <button type="button" data-mode="dark" aria-pressed="false">Dark</button>
       </div>
     </header>
 
-    <section class="hero">
-      <div>
-        <div class="badge">v1.0.0 · Android · 100% Offline</div>
-        <h1>A calm pocket notebook for subjects, tasks, and notes.</h1>
-        <p>
-          Folio keeps your daily screen scannable with one-line tasks and collapsible sub-tasks,
-          while tucking rich notes, due dates, links, and permanent photos neatly inside a
-          Read-Only Detail Sheet. Zero accounts, zero cloud, zero permissions.
-        </p>
-        <div class="cta-row">
-          <a class="btn btn-primary" href="https://github.com/NesteaApple/folio-releases/releases/download/v1.0.0/Folio-v1.0.0.apk">
-            Download Folio v1.0.0 (.apk)
-          </a>
-          <a class="btn btn-secondary" href="https://github.com/NesteaApple/folio-releases/releases/tag/v1.0.0">
-            Release Notes
-          </a>
+    <main>
+      <section class="hero">
+        <div>
+          <h1>A calm pocket notebook for subjects, tasks, and notes.</h1>
+          <p class="lede">
+            Folio keeps each subject to one-line tasks and collapsible sub-tasks, with notes, links, and photos
+            tucked into Read-Only details. Everything is stored on your phone, 100% offline.
+          </p>
+          <div class="actions">
+            <a class="btn" href="https://github.com/NesteaApple/folio-releases/releases/download/v1.0.0/Folio-v1.0.0.apk">Download Folio v1.0.0 (.apk)</a>
+            <a class="link" href="https://github.com/NesteaApple/folio-releases/releases/tag/v1.0.0">Release Notes</a>
+          </div>
+          <p class="meta">Android APK · <span class="num">52.8</span> MB · Signed release · <span class="num">0</span> permissions</p>
         </div>
-        <div class="meta-line">
-          Universal Android APK · 52.8 MB · Signed release · 0 runtime permissions
-        </div>
-      </div>
+        <figure class="phone">
+          <div class="phone-screen">
+            <picture class="shot shot-light">
+              <source srcset="assets/screenshots/folio-board-light.webp" type="image/webp" />
+              <img src="assets/screenshots/folio-board-light.png" width="840" height="1867" fetchpriority="high"
+                alt="Folio's My Subjects screen in Light: Work Projects, Weekend Plans, and Reading List cards with one-line tasks and an expanded sub-task list." />
+            </picture>
+            <picture class="shot shot-dark">
+              <source srcset="assets/screenshots/folio-board-dark.webp" type="image/webp" />
+              <img src="assets/screenshots/folio-board-dark.png" width="840" height="1867"
+                alt="Folio's My Subjects screen in Dark: Work Projects, Weekend Plans, and Reading List cards with one-line tasks and an expanded sub-task list." />
+            </picture>
+          </div>
+        </figure>
+      </section>
 
-      <div class="preview-card" aria-hidden="true">
-        <div class="preview-head">
-          <div class="preview-title-wrap">
-            <span class="dot" style="background: var(--sage);"></span>
+      <section class="detail">
+        <figure class="phone">
+          <div class="phone-screen">
+            <picture class="shot shot-light">
+              <source srcset="assets/screenshots/folio-detail-light.webp" type="image/webp" />
+              <img src="assets/screenshots/folio-detail-light.png" width="840" height="1867"
+                alt="A task's Detail Sheet in Light: an Edit pill, a due date, a note, and two links with their web addresses shown underneath." />
+            </picture>
+            <picture class="shot shot-dark">
+              <source srcset="assets/screenshots/folio-detail-dark.webp" type="image/webp" />
+              <img src="assets/screenshots/folio-detail-dark.png" width="840" height="1867"
+                alt="A task's Detail Sheet in Dark: an Edit pill, a due date, a note, and two links with their web addresses shown underneath." />
+            </picture>
+          </div>
+        </figure>
+        <div class="detail-copy">
+          <h2>One line on the page. The rest is a tap away.</h2>
+          <div class="notes">
             <div>
-              <div class="preview-title">Thesis Research</div>
-              <div class="preview-sub">2 of 3 left</div>
+              <h3>Progressive Disclosure</h3>
+              <p>Tasks open Read-Only, so you can scroll and read without the keyboard jumping up. Tap the framed Edit pill when you want to change something. Links show their address before you open them, and photos are kept permanently on your phone.</p>
+            </div>
+            <div>
+              <h3>Collapsible Sub-tasks</h3>
+              <p>Break a task into smaller steps, then fold them away. A small count like <span class="num">1/2</span> shows how far along you are.</p>
+            </div>
+            <div>
+              <h3>Handle-Free Drag-to-Reorder</h3>
+              <p>Press and hold any subject, task, or sub-task to move it. No drag handles crowd the page.</p>
             </div>
           </div>
-          <span class="plus-chip">+</span>
+        </div>
+      </section>
+
+      <section class="index" aria-label="Privacy, backup, and release">
+        <div>
+          <h3>100% Offline</h3>
+          <p>Zero accounts and zero internet permission. Your notebook stays on your device.</p>
         </div>
         <div>
-          <div class="preview-row">
-            <span class="box"></span>
-            <span>Summarize chapter 2</span>
-            <span class="row-due">Tomorrow</span>
-          </div>
-          <div class="preview-row">
-            <span class="box"></span>
-            <span>Interview prep notes</span>
-            <span class="row-due">1/2</span>
-          </div>
-          <div class="preview-row">
-            <span class="box done">✓</span>
-            <span class="done-text">Export backup copy</span>
+          <h3>One-Tap .zip Backup</h3>
+          <p>Schema-versioned JSON and your photos in one file, with atomic restore: all of it or none of it.</p>
+        </div>
+        <div>
+          <h3>Signed &amp; Verified</h3>
+          <p>Checked by <span class="num">200</span> automated tests and signed with a personal release certificate.</p>
+        </div>
+      </section>
+
+      <section class="install" aria-labelledby="install-title">
+        <div class="install-head">
+          <h2 id="install-title">Verify &amp; install on Android</h2>
+          <p>Every release uses the same certificate, so updates install in place and keep your notebook.</p>
+        </div>
+        <div class="install-body">
+          <ol class="steps" role="list">
+            <li><span>Download <strong>Folio-v1.0.0.apk</strong> to your Android phone.</span></li>
+            <li><span>Optional: check that the file’s <span class="nowrap">SHA-256</span> matches the one shown here.</span></li>
+            <li><span>Open the file, and allow installs from your browser or files app if Android asks.</span></li>
+          </ol>
+          <div class="checksum">
+            <h3>SHA-256</h3>
+            <div class="hash" id="sha256"><span>AABAF8E2</span><span>EBAE0243</span><span>D614DCA9</span><span>B7F894DE</span><span>83A26358</span><span>632082A1</span><span>CA908379</span><span>F9F1F52B</span></div>
+            <button class="btn btn-soft" id="copy-sha" type="button">Copy SHA-256</button>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </main>
 
-    <h2 class="section-title">Designed for quiet focus</h2>
-    <div class="grid">
-      <div class="feature">
-        <h3><span class="dot" style="background: var(--sage);"></span>Progressive Disclosure</h3>
-        <p>Keep the Subjects board clean with one-line items. Tap any task or sub-task to read notes, tap links, or zoom into photos safely in Read-Only mode.</p>
-      </div>
-      <div class="feature">
-        <h3><span class="dot" style="background: var(--terracotta);"></span>Handle-Free Reordering</h3>
-        <p>Long-press any subject header, task, or sub-task to reorder cleanly with subtle haptics — zero drag-handle clutter on your notebook.</p>
-      </div>
-      <div class="feature">
-        <h3><span class="dot" style="background: var(--slate);"></span>Permanent Offline Photos</h3>
-        <p>Photos are copied immediately into private app storage at original resolution, with a full-screen pinch-to-zoom viewer and automatic file cleanup on delete.</p>
-      </div>
-      <div class="feature">
-        <h3><span class="dot" style="background: var(--ochre);"></span>One-Tap .zip Backup</h3>
-        <p>Export your entire SQLite database and photos into a single schema-versioned <code>folio-backup-*.zip</code> file, or restore atomically with preview confirmation.</p>
-      </div>
-      <div class="feature">
-        <h3><span class="dot" style="background: var(--sage);"></span>Editorial Linen &amp; Charcoal</h3>
-        <p>Offline-bundled Lora and Plus Jakarta Sans fonts with first-class Warm Linen Light and Warm Charcoal Dark themes plus a 3-step Spotlight Walkthrough.</p>
-      </div>
-      <div class="feature">
-        <h3><span class="dot" style="background: var(--slate);"></span>Truly Private by Design</h3>
-        <p>No internet permission, no accounts, no analytics, and no cloud servers. Verified with 200 automated tests and zero Android runtime permissions.</p>
-      </div>
-    </div>
-
-    <section class="verify-card">
-      <h2>Verify &amp; Install on Android</h2>
-      <p>Every Folio APK is signed with Henre Saludo's personal release certificate so future updates install smoothly in place without wiping your notebook.</p>
-      <div class="hash-box">
-        <span id="sha256">AABAF8E2EBAE0243D614DCA9B7F894DE83A26358632082A1CA908379F9F1F52B</span>
-        <button class="copy-btn" id="copy-sha" type="button">Copy SHA-256</button>
-      </div>
-      <ol class="install-steps">
-        <li>Download <strong>Folio-v1.0.0.apk</strong> using the button above.</li>
-        <li>Open the downloaded file on your Android phone and allow installing from your browser/files app if prompted.</li>
-        <li>Optional: verify the file's SHA-256 checksum matches the hash above before installing.</li>
-      </ol>
-    </section>
-
-    <footer>
-      <span>Built with Flutter &amp; SQLite by <strong>Henre Saludo</strong></span>
-      <span>
-        <a href="https://github.com/NesteaApple/folio-releases/releases">All Releases</a> ·
-        <a href="https://github.com/NesteaApple/portfolio">Portfolio</a>
-      </span>
+    <footer class="site-footer">
+      <span>Built by Henre Saludo · Flutter &amp; SQLite</span>
+      <nav aria-label="Footer">
+        <a class="link" href="https://github.com/NesteaApple/folio-releases/releases">All Releases</a>
+        <a class="link" href="https://nesteaapple.github.io/portfolio/">Portfolio</a>
+      </nav>
     </footer>
   </div>
 
+  <div class="feedback" id="feedback" role="status"></div>
+
   <script>
-    const buttons = document.querySelectorAll('.theme-pill button');
-    const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    let current = localStorage.getItem('folio-site-theme') || 'system';
+    const root = document.documentElement;
+    const themeButtons = document.querySelectorAll('.theme-pill button');
+    const themeColor = document.querySelector('meta[name="theme-color"]');
 
-    function applyTheme(mode) {
-      current = mode;
-      localStorage.setItem('folio-site-theme', mode);
-      const effective = mode === 'system' ? (mq.matches ? 'dark' : 'light') : mode;
-      document.documentElement.setAttribute('data-theme', effective);
-      buttons.forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+    function showTheme(mode) {
+      root.dataset.theme = mode;
+      themeColor.content = mode === 'dark' ? '#191816' : '#F1ECE2';
+      themeButtons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
     }
+    showTheme(root.dataset.theme);
+    themeButtons.forEach(b => b.addEventListener('click', () => {
+      showTheme(b.dataset.mode);
+      try { localStorage.setItem('folio-site-theme', b.dataset.mode); } catch (_) {}
+    }));
 
-    buttons.forEach(b => b.addEventListener('click', () => applyTheme(b.dataset.mode)));
-    mq.addEventListener('change', () => { if (current === 'system') applyTheme('system'); });
-    applyTheme(current);
+    const feedback = document.getElementById('feedback');
+    let feedbackTimer;
+    function showFeedback(text, isError) {
+      clearTimeout(feedbackTimer);
+      feedback.textContent = text;
+      feedback.classList.toggle('is-error', isError);
+      feedback.classList.add('is-visible');
+      feedbackTimer = setTimeout(hideFeedback, isError ? 5000 : 2200);
+    }
+    function hideFeedback() { feedback.classList.remove('is-visible'); }
+    feedback.addEventListener('click', hideFeedback);
 
-    const copyBtn = document.getElementById('copy-sha');
-    copyBtn.addEventListener('click', async () => {
+    const hash = document.getElementById('sha256');
+    document.getElementById('copy-sha').addEventListener('click', async () => {
       try {
-        await navigator.clipboard.writeText(document.getElementById('sha256').textContent.trim());
-        copyBtn.textContent = 'Copied';
-        setTimeout(() => { copyBtn.textContent = 'Copy SHA-256'; }, 2000);
-      } catch (_) {}
+        await navigator.clipboard.writeText(hash.textContent.trim());
+        showFeedback('Copied', false);
+      } catch (_) {
+        getSelection().selectAllChildren(hash);
+        showFeedback('Could not copy. The checksum is selected instead.', true);
+      }
     });
   </script>
 </body>
